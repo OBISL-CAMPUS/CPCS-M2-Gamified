@@ -1,0 +1,2527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>OBISL Gamified Learning | CPCS-M02: Emotional Intelligence (EQ)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #070B14;
+    --bg-panel: #0F172A;
+    --bg-card: #162036;
+    --bg-elevated: #1E293B;
+    --border-subtle: rgba(148, 163, 184, 0.16);
+    --border-active: rgba(56, 189, 248, 0.5);
+    --text-primary: #F8FAFC;
+    --text-secondary: #94A3B8;
+    --text-muted: #64748B;
+    --accent-cyan: #38BDF8;
+    --accent-emerald: #10B981;
+    --accent-amber: #F59E0B;
+    --accent-rose: #F43F5E;
+    --accent-violet: #8B5CF6;
+    --header-h: 56px;
+    --footer-h: 44px;
+    --nav-h: 44px;
+    --font-sans: 'Plus Jakarta Sans', 'Noto Sans Sinhala', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background-color: var(--bg-deep);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    line-height: 1.45;
+  }
+
+  body.lang-si {
+    line-height: 1.55;
+  }
+
+  /* App Root Shell */
+  #app-shell {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  /* Fixed Top Header */
+  #top-header {
+    height: var(--header-h);
+    min-height: var(--header-h);
+    background: rgba(15, 23, 42, 0.95);
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    gap: 8px;
+    z-index: 30;
+    backdrop-filter: blur(10px);
+  }
+
+  .brand-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .brand-badge {
+    background: linear-gradient(135deg, #0284C7, #10B981);
+    color: #fff;
+    font-weight: 800;
+    font-size: 0.72rem;
+    padding: 4px 8px;
+    border-radius: 8px;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+    box-shadow: 0 2px 10px rgba(16, 185, 129, 0.25);
+  }
+
+  .module-pill {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--accent-cyan);
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    padding: 3px 8px;
+    border-radius: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .xp-chip {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(245, 158, 11, 0.14);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    color: #FCD34D;
+    font-weight: 700;
+    font-size: 0.76rem;
+    padding: 4px 9px;
+    border-radius: 999px;
+  }
+
+  /* Mastery Badge Button */
+  #btn-mastery {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-family: var(--font-sans);
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    color: var(--text-secondary);
+    transition: all 0.25s ease;
+    white-space: nowrap;
+  }
+
+  #btn-mastery.unlocked {
+    background: linear-gradient(135deg, #059669, #10B981);
+    color: #FFFFFF;
+    border-color: #34D399;
+    box-shadow: 0 0 18px rgba(16, 185, 129, 0.55);
+    animation: pulseEmerald 2s infinite;
+  }
+
+  @keyframes pulseEmerald {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 14px rgba(16, 185, 129, 0.5); }
+    50% { transform: scale(1.04); box-shadow: 0 0 24px rgba(16, 185, 129, 0.85); }
+  }
+
+  /* Tooltip for locked badge */
+  .badge-tooltip {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    width: 230px;
+    background: #1E293B;
+    color: #F8FAFC;
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    line-height: 1.4;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+    z-index: 60;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-4px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    white-space: normal;
+    text-align: left;
+  }
+
+  #btn-mastery:hover .badge-tooltip,
+  #btn-mastery.show-tip .badge-tooltip {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Language Toggle */
+  #btn-lang {
+    background: var(--bg-card);
+    color: var(--text-primary);
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    border-radius: 8px;
+    padding: 5px 9px;
+    font-family: var(--font-sans);
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    white-space: nowrap;
+  }
+
+  #btn-lang:hover {
+    border-color: var(--accent-cyan);
+    background: var(--bg-elevated);
+  }
+
+  /* Mobile Stage Pill Bar */
+  #mobile-stage-bar {
+    height: var(--nav-h);
+    min-height: var(--nav-h);
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 10px;
+    gap: 6px;
+  }
+
+  .stage-pill {
+    flex: 1;
+    height: 30px;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-card);
+    color: var(--text-secondary);
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .stage-pill.active {
+    background: rgba(56, 189, 248, 0.16);
+    border-color: var(--accent-cyan);
+    color: #FFFFFF;
+  }
+
+  .stage-pill.completed {
+    background: rgba(16, 185, 129, 0.15);
+    border-color: rgba(16, 185, 129, 0.5);
+    color: #6EE7B7;
+  }
+
+  /* Main Workspace */
+  #main-workspace {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Canvas Arena (Mobile Default: 40dvh) */
+  #canvas-arena {
+    position: relative;
+    width: 100%;
+    height: 44dvh;
+    min-height: 270px;
+    background: radial-gradient(circle at 50% 45%, #111C33 0%, #070B14 100%);
+    border-bottom: 1px solid var(--border-subtle);
+    overflow: hidden;
+    user-select: none;
+  }
+
+  #game-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    cursor: grab;
+  }
+
+  #game-canvas:active {
+    cursor: grabbing;
+  }
+
+  /* Start Activity Overlay Gate */
+  #activity-gate {
+    position: absolute;
+    inset: 0;
+    background: rgba(7, 11, 20, 0.88);
+    backdrop-filter: blur(8px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    text-align: center;
+    z-index: 20;
+    transition: opacity 0.25s ease;
+  }
+
+  #activity-gate.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .gate-tag {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent-cyan);
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+
+  .gate-title {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #FFFFFF;
+    margin-bottom: 6px;
+    max-width: 520px;
+  }
+
+  .gate-desc {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    max-width: 480px;
+    margin-bottom: 14px;
+  }
+
+  .btn-start-gate {
+    background: linear-gradient(135deg, #0284C7, #10B981);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 12px;
+    padding: 11px 22px;
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(16, 185, 129, 0.35);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .btn-start-gate:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(16, 185, 129, 0.5);
+  }
+
+  .btn-start-gate:active {
+    transform: scale(0.97);
+  }
+
+  /* Canvas Floating Controls (for Stage 2 Equilibrium Reactor & Stage 4 Crisis Simulator) */
+  #canvas-hud-controls {
+    position: absolute;
+    bottom: 6px;
+    left: 6px;
+    right: 6px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    z-index: 15;
+    pointer-events: none;
+  }
+
+  #canvas-hud-controls.hidden {
+    display: none;
+  }
+
+  .hud-control-card {
+    pointer-events: auto;
+    background: rgba(15, 23, 42, 0.94);
+    border: 1px solid rgba(56, 189, 248, 0.34);
+    border-radius: 9px;
+    padding: 5px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    backdrop-filter: blur(6px);
+  }
+
+  .hud-control-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.67rem;
+    font-weight: 700;
+    color: #E2E8F0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .hud-control-header span:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .hud-slider {
+    width: 100%;
+    accent-color: #38BDF8;
+    cursor: pointer;
+    height: 16px;
+  }
+
+  .hud-action-btn {
+    pointer-events: auto;
+    background: rgba(15, 23, 42, 0.95);
+    border: 1px solid rgba(56, 189, 248, 0.36);
+    color: #F8FAFC;
+    border-radius: 9px;
+    padding: 6px 8px;
+    font-family: var(--font-sans);
+    font-size: 0.69rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    text-align: center;
+    line-height: 1.25;
+  }
+
+  .hud-action-btn.active {
+    background: rgba(16, 185, 129, 0.24);
+    border-color: #10B981;
+    color: #6EE7B7;
+  }
+
+  .hud-action-btn.risk-btn {
+    border-color: rgba(244, 63, 94, 0.45);
+  }
+
+  .hud-action-btn.risk-btn.active {
+    background: rgba(244, 63, 94, 0.22);
+    border-color: #F43F5E;
+    color: #FDA4AF;
+  }
+
+  .hud-action-btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  /* Right / Bottom Scrollable Mission & Theory Panel */
+  #mission-panel {
+    flex: 1;
+    height: calc(56dvh - 144px);
+    overflow-y: auto;
+    padding: 12px 14px 20px;
+    background: var(--bg-panel);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  #desktop-stage-nav {
+    display: none;
+  }
+
+  .mission-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 12px;
+  }
+
+  .mission-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .archetype-badge {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--accent-amber);
+    background: rgba(245, 158, 11, 0.14);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+
+  .stage-status-tag {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+  }
+
+  .stage-status-tag.solved {
+    color: var(--accent-emerald);
+  }
+
+  .mission-title {
+    font-size: 0.98rem;
+    font-weight: 800;
+    color: #FFFFFF;
+    margin-bottom: 4px;
+  }
+
+  .mission-instruction {
+    font-size: 0.81rem;
+    color: var(--text-secondary);
+  }
+
+  /* Live Feedback Banner */
+  .feedback-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    font-size: 0.79rem;
+    font-weight: 600;
+    background: rgba(56, 189, 248, 0.1);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    color: #BAE6FD;
+  }
+
+  .feedback-banner.success {
+    background: rgba(16, 185, 129, 0.15);
+    border-color: rgba(16, 185, 129, 0.45);
+    color: #A7F3D0;
+  }
+
+  .feedback-banner.warning {
+    background: rgba(244, 63, 94, 0.14);
+    border-color: rgba(244, 63, 94, 0.4);
+    color: #FECDD3;
+  }
+
+  .action-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .btn-secondary {
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--accent-cyan);
+  }
+
+  .btn-next-stage {
+    flex: 1;
+    background: linear-gradient(135deg, #059669, #10B981);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .btn-next-stage.visible {
+    display: flex;
+  }
+
+  /* Expandable Theory Vault Accordion */
+  .theory-accordion {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .theory-toggle {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: var(--text-primary);
+    padding: 11px 12px;
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .theory-toggle:hover {
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .theory-content {
+    display: none;
+    padding: 0 12px 12px;
+    border-top: 1px solid var(--border-subtle);
+    font-size: 0.79rem;
+    color: var(--text-secondary);
+  }
+
+  .theory-accordion.open .theory-content {
+    display: block;
+  }
+
+  .theory-accordion.open .chevron {
+    transform: rotate(180deg);
+  }
+
+  .theory-block {
+    margin-top: 9px;
+  }
+
+  .theory-block h4 {
+    color: var(--accent-cyan);
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 3px;
+  }
+
+  .theory-formula {
+    background: rgba(15, 23, 42, 0.85);
+    border-left: 3px solid var(--accent-emerald);
+    padding: 7px 10px;
+    border-radius: 6px;
+    color: #E2E8F0;
+    font-weight: 600;
+    margin: 6px 0;
+  }
+
+  /* Fixed Bottom Attribution Footer */
+  #bottom-footer {
+    height: var(--footer-h);
+    min-height: var(--footer-h);
+    background: #060911;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 12px;
+    font-size: 0.71rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    z-index: 30;
+  }
+
+  /* Desktop Widescreen Command Cockpit (>= 900px) */
+  @media (min-width: 900px) {
+    :root {
+      --header-h: 60px;
+    }
+
+    #mobile-stage-bar {
+      display: none;
+    }
+
+    #main-workspace {
+      flex-direction: row;
+      height: calc(100dvh - var(--header-h) - var(--footer-h));
+    }
+
+    #canvas-arena {
+      width: 58%;
+      height: 100%;
+      min-height: 100%;
+      border-bottom: none;
+      border-right: 1px solid var(--border-subtle);
+    }
+
+    #mission-panel {
+      width: 42%;
+      height: 100%;
+      padding: 16px 18px 24px;
+      gap: 12px;
+    }
+
+    #desktop-stage-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    #canvas-hud-controls {
+      grid-template-columns: repeat(4, 1fr);
+      bottom: 10px;
+      left: 12px;
+      right: 12px;
+      gap: 8px;
+    }
+
+    .gate-title {
+      font-size: 1.4rem;
+    }
+
+    .gate-desc {
+      font-size: 0.9rem;
+    }
+  }
+
+  /* Mastery Badge Modal */
+  #mastery-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 7, 15, 0.88);
+    backdrop-filter: blur(12px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+    overflow-y: auto;
+  }
+
+  #mastery-modal.open {
+    display: flex;
+  }
+
+  .modal-card {
+    background: #0F172A;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 18px;
+    max-width: 620px;
+    width: 100%;
+    padding: 20px;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .modal-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .modal-close {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  /* Printable Certificate Sheet */
+  #certificate-sheet {
+    background: linear-gradient(145deg, #0B1120 0%, #131E36 100%);
+    border: 2px solid #D97706;
+    border-radius: 14px;
+    padding: 20px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cert-student-name {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: #FCD34D;
+    border-bottom: 1px dashed rgba(252, 211, 77, 0.45);
+    display: inline-block;
+    padding: 2px 18px;
+    margin: 6px 0;
+    min-width: 220px;
+  }
+
+  .cert-controls {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .cert-input {
+    flex: 1;
+    min-width: 190px;
+    background: var(--bg-card);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    border-radius: 10px;
+    padding: 9px 12px;
+    color: #FFFFFF;
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+  }
+
+  .btn-print {
+    background: linear-gradient(135deg, #D97706, #F59E0B);
+    color: #090D16;
+    border: none;
+    border-radius: 10px;
+    padding: 9px 16px;
+    font-family: var(--font-sans);
+    font-size: 0.84rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  /* Print Isolation */
+  @media print {
+    body * {
+      visibility: hidden !important;
+    }
+    #certificate-sheet, #certificate-sheet * {
+      visibility: visible !important;
+    }
+    #mastery-modal {
+      position: absolute !important;
+      inset: 0 !important;
+      background: #FFFFFF !important;
+      display: block !important;
+      padding: 0 !important;
+    }
+    .modal-card {
+      border: none !important;
+      box-shadow: none !important;
+      background: #FFFFFF !important;
+      max-width: 100% !important;
+    }
+    #certificate-sheet {
+      background: #FFFFFF !important;
+      color: #0F172A !important;
+      border: 3px double #0F172A !important;
+      box-shadow: none !important;
+      page-break-inside: avoid;
+    }
+    #certificate-sheet h2, #certificate-sheet p, #certificate-sheet div, #certificate-sheet span {
+      color: #0F172A !important;
+    }
+    .cert-student-name {
+      color: #0369A1 !important;
+      border-bottom-color: #0F172A !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div id="app-shell">
+  <!-- Fixed Top Header -->
+  <header id="top-header">
+    <div class="brand-group">
+      <span class="brand-badge" id="ui-brand">OBISL Gamified Learning</span>
+      <span class="module-pill" id="ui-module-code">CPCS • MOD-02</span>
+    </div>
+    <div class="header-actions">
+      <div class="xp-chip" id="ui-xp-display">⚡ 0 XP</div>
+      <button id="btn-mastery" type="button" aria-label="Mastery Badge">
+        <span>🏆</span>
+        <span id="ui-badge-label">0/4</span>
+        <div class="badge-tooltip" id="ui-badge-tooltip">Complete all 4 interactive EQ simulations to unlock your official OBISL Digital Mastery Badge.</div>
+      </button>
+      <button id="btn-lang" type="button">ENG | සිංහල</button>
+    </div>
+  </header>
+
+  <!-- Mobile 4-Stage Progress Bar -->
+  <nav id="mobile-stage-bar" aria-label="Stage Navigation Mobile">
+    <button class="stage-pill active" data-stage="0" type="button">1</button>
+    <button class="stage-pill" data-stage="1" type="button">2</button>
+    <button class="stage-pill" data-stage="2" type="button">3</button>
+    <button class="stage-pill" data-stage="3" type="button">4</button>
+  </nav>
+
+  <!-- Main Responsive Dual-Layout Workspace -->
+  <main id="main-workspace">
+    <!-- Interactive Canvas Arena -->
+    <section id="canvas-arena">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Dynamic Overlay Controls for Sliders / Crisis Actions -->
+      <div id="canvas-hud-controls" class="hidden"></div>
+
+      <!-- Explicit Start Activity Gate -->
+      <div id="activity-gate">
+        <span class="gate-tag" id="gate-stage-tag">STAGE 1 OF 4</span>
+        <h1 class="gate-title" id="gate-title">Dual-Core EQ Paradigm Sorter</h1>
+        <p class="gate-desc" id="gate-desc">Classify psychometric models and empathy dimensions into their exact scientific containment bays.</p>
+        <button class="btn-start-gate" id="btn-start-activity" type="button">▶ Start Activity</button>
+      </div>
+    </section>
+
+    <!-- Mission Briefing & Theory Vault Panel -->
+    <aside id="mission-panel">
+      <!-- Desktop Stage Navigator -->
+      <div id="desktop-stage-nav">
+        <button class="stage-pill active" data-stage="0" type="button">Stage 1</button>
+        <button class="stage-pill" data-stage="1" type="button">Stage 2</button>
+        <button class="stage-pill" data-stage="2" type="button">Stage 3</button>
+        <button class="stage-pill" data-stage="3" type="button">Stage 4</button>
+      </div>
+
+      <!-- Mission Card -->
+      <div class="mission-card">
+        <div class="mission-header-row">
+          <span class="archetype-badge" id="ui-archetype">Dual-Core Magnetic Sorter</span>
+          <span class="stage-status-tag" id="ui-stage-status">Stage 1/4 • In Progress</span>
+        </div>
+        <h2 class="mission-title" id="ui-mission-title">Theoretical Paradigms & Empathy Spectrum</h2>
+        <p class="mission-instruction" id="ui-mission-instruction">Drag each floating node (or tap a node, then tap its target bay) into the matching theoretical category.</p>
+      </div>
+
+      <!-- Live Telemetry / Feedback Banner -->
+      <div class="feedback-banner" id="ui-feedback">
+        <span id="ui-feedback-text">Tap "Start Activity" in the arena to begin calibration.</span>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="action-row">
+        <button class="btn-secondary" id="btn-reset-stage" type="button">↺ Reset Stage</button>
+        <button class="btn-next-stage" id="btn-next-stage" type="button">Next Stage →</button>
+      </div>
+
+      <!-- Expandable Theory & Formula Vault -->
+      <div class="theory-accordion open" id="theory-accordion">
+        <button class="theory-toggle" id="btn-theory-toggle" type="button">
+          <span id="ui-theory-header">📖 Theory & Formula Deep-Dive</span>
+          <span class="chevron">▼</span>
+        </button>
+        <div class="theory-content" id="ui-theory-body"></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Fixed Bottom Attribution Footer -->
+  <footer id="bottom-footer">
+    <span id="ui-footer-text">OBISL Campus | Concept by Michael Ranuka Gamage | CPCS (Certificate in Psychology for Business & Counseling Skills)</span>
+  </footer>
+</div>
+
+<!-- Unlockable Mastery Badge Modal -->
+<div id="mastery-modal" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <div class="modal-top">
+      <strong id="modal-header-title" style="color:#38BDF8;font-size:0.95rem;">OBISL Official Credential</strong>
+      <button class="modal-close" id="btn-close-modal" type="button">✕</button>
+    </div>
+
+    <div id="certificate-sheet">
+      <!-- Ornate Vector Emblem -->
+      <svg width="78" height="78" viewBox="0 0 100 100" style="margin:0 auto 6px;display:block;">
+        <defs>
+          <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#FDE68A" />
+            <stop offset="50%" stop-color="#F59E0B" />
+            <stop offset="100%" stop-color="#B45309" />
+          </linearGradient>
+          <linearGradient id="emGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#34D399" />
+            <stop offset="100%" stop-color="#0284C7" />
+          </linearGradient>
+        </defs>
+        <polygon points="50,3 63,12 79,10 86,25 98,35 94,50 98,65 86,75 79,90 63,88 50,97 37,88 21,90 14,75 2,65 6,50 2,35 14,25 21,10 37,12" fill="url(#goldGrad)" />
+        <circle cx="50" cy="50" r="36" fill="#0B1120" stroke="#FCD34D" stroke-width="2" />
+        <circle cx="50" cy="50" r="29" fill="none" stroke="url(#emGrad)" stroke-width="2.5" stroke-dasharray="4 2" />
+        <text x="50" y="45" text-anchor="middle" fill="#FCD34D" font-size="11" font-weight="800" font-family="Plus Jakarta Sans, sans-serif">OBISL</text>
+        <text x="50" y="58" text-anchor="middle" fill="#34D399" font-size="9" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">CPCS-M02</text>
+        <text x="50" y="69" text-anchor="middle" fill="#F8FAFC" font-size="6.5" font-weight="600" font-family="Plus Jakarta Sans, sans-serif">VERIFIED EQ</text>
+      </svg>
+
+      <div style="font-size:0.72rem;letter-spacing:0.12em;text-transform:uppercase;color:#38BDF8;font-weight:700;" id="cert-org">
+        OCEAN BRIDGE INTERNATIONAL (OBISL CAMPUS)
+      </div>
+      <h2 style="font-size:1.15rem;font-weight:800;color:#FFFFFF;margin:4px 0;" id="cert-title">
+        Certificate of Gamified Mastery
+      </h2>
+      <p style="font-size:0.78rem;color:#94A3B8;" id="cert-sub">This certifies that</p>
+      <div class="cert-student-name" id="cert-name-display">OBISL Scholar</div>
+      <p style="font-size:0.8rem;color:#E2E8F0;max-width:460px;margin:6px auto;" id="cert-body">
+        has successfully mastered all 4 interactive simulations in <strong>Module 02: Emotional Intelligence (EQ) in Leadership & Organizational Communication</strong> under the <strong>CPCS</strong> program.
+      </p>
+      <div style="display:flex;justify-content:center;gap:16px;margin:10px 0;font-size:0.76rem;font-weight:700;color:#34D399;">
+        <span id="cert-xp">Total Score: 400 XP</span>
+        <span>•</span>
+        <span id="cert-date">Date: 2026-11-30</span>
+      </div>
+      <div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(148,163,184,0.2);font-size:0.74rem;color:#CBD5E1;">
+        <em id="cert-quote">“Emotional Intelligence transforms raw cognitive expertise into resonant, psychologically safe leadership.”</em>
+        <div style="font-weight:800;color:#FCD34D;margin-top:4px;" id="cert-sign">
+          Michael Ranuka Gamage — Director, Ocean Bridge International (OBISL)
+        </div>
+      </div>
+    </div>
+
+    <div class="cert-controls">
+      <input type="text" id="input-student-name" class="cert-input" placeholder="Enter Student Name..." maxlength="48" />
+      <button type="button" id="btn-print-cert" class="btn-print">🖨️ Print / Save Badge PDF</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================================
+// 1. TOP-LEVEL STATE INITIALIZATION (ZERO TDZ ERRORS)
+// ============================================================================
+const PALETTE = {
+  bgDeep: '#070B14',
+  bgPanel: '#0F172A',
+  bgCard: '#162036',
+  emerald: '#10B981',
+  emeraldGlow: 'rgba(16, 185, 129, 0.28)',
+  cyan: '#38BDF8',
+  cyanGlow: 'rgba(56, 189, 248, 0.25)',
+  amber: '#F59E0B',
+  amberGlow: 'rgba(245, 158, 11, 0.25)',
+  rose: '#F43F5E',
+  roseGlow: 'rgba(244, 63, 94, 0.25)',
+  violet: '#8B5CF6',
+  textLight: '#F8FAFC',
+  textMuted: '#94A3B8',
+  slotBg: 'rgba(30, 41, 59, 0.78)',
+  slotBorder: 'rgba(148, 163, 184, 0.35)'
+};
+
+let currentLang = 'en';
+let currentStage = 0;
+let xp = 0;
+let stageCompleted = [false, false, false, false];
+let stageStarted = [false, false, false, false];
+let dpr = Math.min(window.devicePixelRatio || 1, 2);
+let canvasW = 600;
+let canvasH = 400;
+let animTime = 0;
+
+// Pointer & Interaction State
+let mouseX = 0;
+let mouseY = 0;
+let isDragging = false;
+let draggedItem = null;
+let dragOffsetX = 0;
+let dragOffsetY = 0;
+let selectedItem = null; // For two-tap mobile placement
+
+// Particles & Floating Popups
+let particles = [];
+let floatingPopups = [];
+let shockwaves = [];
+
+// Stage-specific runtime states
+let stage1State = { items: [], bays: [], stability: 100, combo: 0 };
+let stage2State = {
+  affectLabeling: 20,   // Target: high
+  reappraisal: 25,      // Target: high
+  suppression: 85,      // Target: low
+  vagalPause: false,    // Target: true
+  amygdalaLoad: 88,
+  pfcControl: 22,
+  holdProgress: 0       // Requires holding resonance for 2.0s to lock!
+};
+let stage3State = { nodes: [], sockets: [], pulseProgress: 0 };
+let stage4State = {
+  budget: 75,
+  actions: [
+    { id: 'ownError', cost: 25, active: false, trap: false },
+    { id: 'blamelessRCA', cost: 25, active: false, trap: false },
+    { id: 'earlyWarning', cost: 25, active: false, trap: false },
+    { id: 'midnightAudit', cost: 25, active: false, trap: true }
+  ],
+  psychSafety: 31,
+  spoilageRisk: 85,
+  talentRetention: 42
+};
+
+// ============================================================================
+// 2. 100% BILINGUAL DICTIONARY (ENGLISH & SINHALA)
+// ============================================================================
+const I18N = {
+  en: {
+    brand: 'OBISL Gamified Learning',
+    moduleCode: 'CPCS • MOD-02',
+    xpLabel: 'XP',
+    badgeTooltipLocked: 'Complete all 4 interactive EQ simulations to unlock your official OBISL Digital Mastery Badge.',
+    badgeTooltipUnlocked: 'Mastery Unlocked! Click to view and print your official OBISL Certificate.',
+    startBtn: '▶ Start Activity',
+    resetBtn: '↺ Reset Stage',
+    nextBtn: 'Next Stage →',
+    claimBtn: '🏆 Claim Mastery Badge',
+    theoryHeader: '📖 Theory & Formula Deep-Dive',
+    footerText: 'OBISL Campus | Concept by Michael Ranuka Gamage | CPCS (Certificate in Psychology for Business & Counseling Skills)',
+    stageNavPrefix: 'Stage',
+    statusInProgress: 'In Progress',
+    statusCompleted: 'Completed (+100 XP)',
+    gatePrefix: 'STAGE',
+    gateOf: 'OF 4',
+    modalHeader: 'OBISL Official Credential',
+    certOrg: 'OCEAN BRIDGE INTERNATIONAL (OBISL CAMPUS)',
+    certTitle: 'Certificate of Gamified Mastery',
+    certSub: 'This certifies that',
+    certBody: 'has successfully mastered all 4 interactive simulations in Module 02: Emotional Intelligence (EQ) in Leadership & Organizational Communication under the CPCS program.',
+    certScorePrefix: 'Total Score:',
+    certDatePrefix: 'Completed:',
+    certQuote: '“Emotional Intelligence transforms raw cognitive expertise into resonant, psychologically safe leadership.”',
+    certSign: 'Michael Ranuka Gamage — Director, Ocean Bridge International (OBISL)',
+    inputPlaceholder: 'Enter Student Name...',
+    printBtn: '🖨️ Print / Save Badge PDF',
+    stages: [
+      {
+        archetype: 'Dual-Core Magnetic Sorter',
+        title: 'EQ Theoretical Paradigms & Empathy Spectrum',
+        gateDesc: 'Classify psychometric EQ instruments and empathy constructs into their accurate scientific containment bays before containment stability depletes.',
+        instruction: 'Drag each floating concept orb (or tap an orb, then tap its target bay) into the matching scientific domain. Wrong drops drain 25% Containment Stability!',
+        readyPrompt: 'Sort all 6 EQ constructs into their exact theoretical bays.',
+        stabilityLabel: 'STABILITY',
+        comboLabel: 'STREAK',
+        bays: [
+          { id: 'psychometric', label: 'Psychometric Models', sub: 'Measurement & Assessment' },
+          { id: 'empathy', label: 'Empathy & Contagion', sub: 'Interpersonal Dynamics' }
+        ],
+        items: [
+          { id: 'msceit', bay: 'psychometric', label: 'MSCEIT Task', sub: 'Objective Emotion Skill' },
+          { id: 'esci', bay: 'psychometric', label: 'ESCI 360° Audit', sub: 'Observable Behaviors' },
+          { id: 'teique', bay: 'psychometric', label: 'TEIQue Profile', sub: 'Trait Self-Efficacy' },
+          { id: 'cogEmp', bay: 'empathy', label: 'Perspective-Taking', sub: 'Cognitive Mental Model' },
+          { id: 'compEmp', bay: 'empathy', label: 'Empathic Concern', sub: 'Regulated Action Support' },
+          { id: 'psychSafe', bay: 'empathy', label: 'Edmondson Climate', sub: 'Dissent Without Fear' }
+        ],
+        feedbackStart: 'Select or drag a floating concept orb into its matching containment bay.',
+        feedbackWrong: 'Containment breach (-25% Stability)! Check whether the construct measures EQ or describes interpersonal empathy.',
+        feedbackResetStability: 'Stability critical! Containment field recalibrated—try sorting again carefully.',
+        feedbackGood: 'Magnetic lock engaged! Keep classifying the remaining EQ constructs.',
+        feedbackWin: 'All 6 EQ constructs accurately classified! +100 XP awarded.',
+        theoryHtml: `
+          <div class="theory-block">
+            <h4>1. Competing EQ Paradigms (ILO 2)</h4>
+            <p>• <strong>Ability Model (Mayer-Salovey):</strong> Cognitive-affective intelligence measured via objective performance tasks (MSCEIT). Best for high-ambiguity selection.</p>
+            <p>• <strong>Mixed-Competency Model (Goleman-Boyatzis):</strong> Learned leadership competencies measured via 360° multi-rater feedback (ESCI). High plasticity for coaching.</p>
+            <p>• <strong>Trait EI Model (Petrides):</strong> Emotion-related personality dispositions measured via self-report (TEIQue) to profile burnout resilience.</p>
+          </div>
+          <div class="theory-block">
+            <h4>2. Multi-Dimensional Empathy Spectrum (ILO 3)</h4>
+            <div class="theory-formula">Compassionate Empathy = Cognitive Perspective-Taking + Regulated Affective Concern − Empathic Distress</div>
+            <p>Unregulated affective empathy causes caregiver burnout, whereas compassionate empathy sustains boundary-respecting support and team psychological safety.</p>
+          </div>`
+      },
+      {
+        archetype: 'Equilibrium Reactor (Dynamic Calibrator)',
+        title: 'Neurobiology & Amygdala Hijack Calibrator',
+        gateDesc: 'Counteract an acute workplace Amygdala Hijack by tuning Prefrontal Cortex (PFC) regulation levers and holding neural resonance steady.',
+        instruction: 'Tune the neural sliders and Vagal Pause until PFC Control ≥ 75% and Amygdala Load ≤ 25%, then hold equilibrium for 2 seconds to lock!',
+        readyPrompt: 'Tune the neural pathways to restore Prefrontal inhibitory control.',
+        sliders: {
+          affectLabeling: 'Affect Labeling',
+          reappraisal: 'Cognitive Reappraisal',
+          suppression: 'Suppression (Strain)',
+          vagalPause: 'S-R Vagal Pause'
+        },
+        canvasLabels: {
+          amygdala: 'AMYGDALA (LOW ROAD)',
+          pfc: 'PREFRONTAL (HIGH ROAD)',
+          zone: 'RESONANCE LOCK',
+          holdPrompt: 'HOLD STEADY...'
+        },
+        feedbackStart: 'High cortisol surge! Lower Expressive Suppression and boost Affect Labeling & Reappraisal.',
+        feedbackAlmost: 'Entering Resonance Zone! Hold steady while the Prefrontal Cortex stabilizes inhibitory control...',
+        feedbackWin: 'Neural equilibrium locked! Prefrontal Cortex has dampened the Amygdala Hijack. +100 XP!',
+        theoryHtml: `
+          <div class="theory-block">
+            <h4>LeDoux’s Dual-Pathway Neurobiology (ILO 1)</h4>
+            <div class="theory-formula">Thalamus → Amygdala ("Low Road", ms) vs. Thalamus → Prefrontal Cortex ("High Road")</div>
+            <p>• <strong>Affect Labeling (Lieberman et al.):</strong> Naming an emotion activates the right ventrolateral PFC (rvlPFC) and dampens amygdala reactivity.</p>
+            <p>• <strong>Reappraisal vs. Suppression (James Gross):</strong> Antecedent cognitive reappraisal reframes stressors early; response-focused suppression elevates cardiovascular strain and signals inauthenticity.</p>
+          </div>`
+      },
+      {
+        archetype: 'Chrono-Lock Pipeline',
+        title: 'Goleman-Boyatzis Four-Domain Architecture',
+        gateDesc: 'Deduce and wire the hierarchical EQ competency pipeline in causal order—without numerical hints—from intrapersonal recognition to resonant leadership.',
+        instruction: 'Analyze each domain’s Locus (Self vs. Social) and Mechanism (Recognition vs. Regulation) to wire the 4 sockets in causal order.',
+        readyPrompt: 'Assemble the 4 hierarchical domains in causal sequence.',
+        nodes: [
+          { id: 'd1', order: 0, title: 'Self-Awareness', sub: 'Self • Recognition' },
+          { id: 'd2', order: 1, title: 'Self-Regulation', sub: 'Self • Management' },
+          { id: 'd3', order: 2, title: 'Empathy', sub: 'Social • Awareness' },
+          { id: 'd4', order: 3, title: 'Social Skills', sub: 'Relationship Mgmt' }
+        ],
+        socketLabels: ['PHASE I', 'PHASE II', 'PHASE III', 'PHASE IV'],
+        outputLabel: 'RESONANT CLIMATE & SAFETY',
+        feedbackStart: 'Upstream mastery comes first: which domain provides internal emotional telemetry before regulation?',
+        feedbackWrong: 'Causal sequence error! Upstream self-mastery must precede downstream social awareness and relationship management.',
+        feedbackGood: 'Phase locked into conduit! Deduce the next causal dependency in the loop.',
+        feedbackWin: 'Four-Domain EQ Pipeline energized! Resonant leadership circuit complete. +100 XP!',
+        theoryHtml: `
+          <div class="theory-block">
+            <h4>Hierarchical Competency Dependency (Section 3)</h4>
+            <div class="theory-formula">[Self-Awareness] → [Self-Regulation] → [Empathy] → [Social Skills] ⇒ Psychological Safety</div>
+            <p>Organized across two axes: <strong>Target Locus</strong> (Self vs. Social) and <strong>Behavioral Mechanism</strong> (Recognition vs. Regulation). Downstream conflict management fails without upstream amygdala self-control.</p>
+          </div>`
+      },
+      {
+        archetype: 'Executive Crisis Simulator',
+        title: 'Kestrel Logistics Turnaround Simulation',
+        gateDesc: 'Step in as COO Marcus Vance to reverse the $180,000 cold-chain spoilage crisis. Beware of coercive traps that look efficient on paper!',
+        instruction: 'Allocate your 75% Leadership Focus across 4 executive options to push Psychological Safety ≥ 75% and Spoilage Risk ≤ 25%.',
+        readyPrompt: 'Select strategic EQ interventions to stabilize Kestrel Logistics.',
+        actions: [
+          { id: 'ownError', label: 'Own Reactive Tone', desc: 'Transparently acknowledge prior public shaming' },
+          { id: 'blamelessRCA', label: 'Blameless Port RCA', desc: 'Separate customs delays from internal KPIs' },
+          { id: 'earlyWarning', label: 'Early-Risk Rewards', desc: 'Praise staff for surfacing minor fridge faults' },
+          { id: 'midnightAudit', label: 'Midnight KPI Audits', desc: 'Coercive pacesetting & public variance threats' }
+        ],
+        gauges: {
+          safety: 'Psych Safety (Target ≥75%)',
+          risk: 'Spoilage Risk (Target ≤25%)',
+          retention: 'Talent Retention',
+          budget: 'Focus Left'
+        },
+        feedbackStart: 'Current state: Safety at 31% (Fear-driven). Deploy high-EQ interventions below the arena.',
+        feedbackTrap: 'Coercive trap! Midnight KPI threats boost short-term compliance but make staff hide fridge faults, spiking Spoilage Risk!',
+        feedbackProgress: 'Metrics improving! Combine transparency, blameless analysis, and early-warning safety.',
+        feedbackWin: 'Kestrel Logistics transformed! Psychological safety restored to 84% with high operational rigor. +100 XP!',
+        theoryHtml: `
+          <div class="theory-block">
+            <h4>Case Analysis: Kestrel Logistics (Section 5)</h4>
+            <p>• <strong>The Dissonant Trap:</strong> COO Marcus Vance’s public reprimands and midnight emails yielded a deceptive 4.2% short-term efficiency spike, but fear caused managers to conceal refrigeration faults—triggering <strong>$180,000 in spoilage</strong> and driving safety down to 31%.</p>
+            <p>• <strong>Authoritative Coaching Pivot:</strong> Pairing high operational standards with blameless root-cause analysis and early-warning recognition eliminates pseudo-empathy while protecting margins.</p>
+          </div>`
+      }
+    ]
+  },
+  si: {
+    brand: 'OBISL ක්‍රීඩාමය ඉගෙනුම',
+    moduleCode: 'CPCS • මොඩියුලය 02',
+    xpLabel: 'XP',
+    badgeTooltipLocked: 'ඔබේ නිල OBISL ඩිජිටල් ප්‍රවීණතා ලාංඡනය විවෘත කිරීමට අන්තර්ක්‍රියාකාරී ක්‍රියාකාරකම් 4ම සම්පූර්ණ කරන්න.',
+    badgeTooltipUnlocked: 'ප්‍රවීණතා ලාංඡනය විවෘතයි! ඔබේ නිල OBISL සහතිකය බැලීමට සහ මුද්‍රණය කිරීමට ක්ලික් කරන්න.',
+    startBtn: '▶ ක්‍රියාකාරකම අරඹන්න',
+    resetBtn: '↺ නැවත අරඹන්න',
+    nextBtn: 'ඊළඟ අදියර →',
+    claimBtn: '🏆 ප්‍රවීණතා ලාංඡනය ලබාගන්න',
+    theoryHeader: '📖 න්‍යායාත්මක විග්‍රහය සහ සූත්‍ර',
+    footerText: 'OBISL Campus | සංකල්පය: මයිකල් රනුක ගමගේ | CPCS (ව්‍යාපාර මනෝවිද්‍යාව සහ උපදේශන කුසලතා)',
+    stageNavPrefix: 'අදියර',
+    statusInProgress: 'ක්‍රියාත්මක වෙමින් පවතී',
+    statusCompleted: 'සම්පූර්ණයි (+100 XP)',
+    gatePrefix: 'අදියර',
+    gateOf: '/ 4',
+    modalHeader: 'OBISL නිල අධ්‍යයන සහතිකය',
+    certOrg: 'OCEAN BRIDGE INTERNATIONAL (OBISL CAMPUS)',
+    certTitle: 'ක්‍රීඩාමය ඉගෙනුම් ප්‍රවීණතා සහතිකය',
+    certSub: 'මෙයින් සහතික කරනු ලබන්නේ',
+    certBody: 'CPCS පාඨමාලාවේ මොඩියුලය 02: නායකත්වය සහ ආයතනික සන්නිවේදනය තුළ චිත්තවේගීය බුද්ධිය (EQ) යටතේ ඇති අන්තර්ක්‍රියාකාරී සමාකරණ 4ම සාර්ථකව ප්‍රගුණ කර ඇති බවයි.',
+    certScorePrefix: 'මුළු ලකුණු:',
+    certDatePrefix: 'සම්පූර්ණ කළ දිනය:',
+    certQuote: '“චිත්තවේගීය බුද්ධිය මගින් තාක්ෂණික දැනුම මනෝවිද්‍යාත්මකව ආරක්ෂිත, අනුනාදී නායකත්වයක් බවට පරිවර්තනය කරයි.”',
+    certSign: 'මයිකල් රනුක ගමගේ — අධ්‍යක්ෂ, Ocean Bridge International (OBISL)',
+    inputPlaceholder: 'ශිෂ්‍යයාගේ නම ඇතුළත් කරන්න...',
+    printBtn: '🖨️ සහතිකය මුද්‍රණය / PDF සුරකින්න',
+    stages: [
+      {
+        archetype: 'ද්විත්ව-හර චුම්බක වර්ගීකරණය',
+        title: 'EQ න්‍යායාත්මක ආකෘති සහ සහකම්පන වර්ණාවලිය',
+        gateDesc: 'පද්ධති ස්ථායිතාව අවසන් වීමට පෙර මනෝමිතික EQ මිනුම් ආකෘති සහ සහකම්පන සංකල්ප නිවැරදි කලාප වෙත වර්ග කරන්න.',
+        instruction: 'පාවෙන සංකල්ප ගෝල ඇදගෙන ගොස් (හෝ ගෝලය මත තට්ටු කර, අදාළ කලාපය මත තට්ටු කර) නිවැරදි කාණ්ඩයට දමන්න. වැරදි වර්ගීකරණයකින් ස්ථායිතාව 25%කින් අඩු වේ!',
+        readyPrompt: 'EQ සංකල්ප 6 නිවැරදි න්‍යායාත්මක කලාප වෙත වර්ග කරන්න.',
+        stabilityLabel: 'ස්ථායිතාව',
+        comboLabel: 'අඛණ්ඩ ජය',
+        bays: [
+          { id: 'psychometric', label: 'මනෝමිතික ආකෘති', sub: 'මිනුම් සහ ඇගයීම්' },
+          { id: 'empathy', label: 'සහකම්පනය සහ ආරක්ෂාව', sub: 'අන්තර්-පුද්ගල ගතික' }
+        ],
+        items: [
+          { id: 'msceit', bay: 'psychometric', label: 'MSCEIT පරීක්ෂණය', sub: 'වෛෂයික කාර්යසාධන' },
+          { id: 'esci', bay: 'psychometric', label: 'ESCI 360° ඇගයීම', sub: 'නිරීක්ෂණ චර්යා' },
+          { id: 'teique', bay: 'psychometric', label: 'TEIQue පැතිකඩ', sub: 'ආතති ඔරොත්තු දීම' },
+          { id: 'cogEmp', bay: 'empathy', label: 'දෘෂ්ටිකෝණ අවබෝධය', sub: 'සංජානන ආකෘතිය' },
+          { id: 'compEmp', bay: 'empathy', label: 'දයානුකම්පිත සැලකිල්ල', sub: 'නියාමනය කළ උපකාර' },
+          { id: 'psychSafe', bay: 'empathy', label: 'එඩ්මන්ඩ්සන් පරිසරය', sub: 'බියෙන් තොර අදහස්' }
+        ],
+        feedbackStart: 'පාවෙන සංකල්පයක් තෝරා ගැලපෙන කලාපය තුළට ඇතුළත් කරන්න.',
+        feedbackWrong: 'වැරදි කලාපයක් (-25% ස්ථායිතාව)! මෙය EQ මිනුම් ආකෘතියක්ද නැතහොත් සහකම්පන ගතිකයක්දැයි පරීක්ෂා කරන්න.',
+        feedbackResetStability: 'ස්ථායිතාව අවසන් විය! පද්ධතිය යළි සකසන ලදී—නැවත උත්සාහ කරන්න.',
+        feedbackGood: 'නිවැරදියි! ඉතිරි EQ සංකල්පද නිවැරදිව ස්ථානගත කරන්න.',
+        feedbackWin: 'EQ සංකල්ප 6ම නිවැරදිව වර්ග කරන ලදී! +100 XP හිමිවිය.',
+        theoryHtml: `
+          <div class="theory-block">
+            <h4>1. ප්‍රධාන EQ න්‍යායාත්මක ආකෘති (ILO 2)</h4>
+            <p>• <strong>හැකියා ආකෘතිය (Mayer-Salovey):</strong> වෛෂයික කාර්යසාධන පරීක්ෂණ (MSCEIT) මගින් මනින සංජානන-භාවාත්මක බුද්ධියයි.</p>
+            <p>• <strong>මිශ්‍ර-නිපුණතා ආකෘතිය (Goleman-Boyatzis):</strong> අංශක 360 ඇගයීම් (ESCI) මගින් මනින ඉගෙන ගත හැකි නායකත්ව නිපුණතා වේ.</p>
+            <p>• <strong>ගතිලක්ෂණ ආකෘතිය (Petrides):</strong> ස්වයං-වාර්තා ප්‍රශ්නාවලි (TEIQue) හරහා ආතති ඔරොත්තු දීමේ හැකියාව මනිනු ලබයි.</p>
+          </div>
+          <div class="theory-block">
+            <h4>2. බහු-මාන සහකම්පන වර්ණාවලිය (ILO 3)</h4>
+            <div class="theory-formula">දයානුකම්පිත සහකම්පනය = සංජානන අවබෝධය + නියාමනය කළ සැලකිල්ල − සහකම්පන පීඩාව</div>
+            <p>පාලනයකින් තොර භාවාත්මක සහකම්පනය වෘත්තීය වෙහෙස (Burnout) ඇති කරන අතර, දයානුකම්පිත සහකම්පනය මනෝවිද්‍යාත්මක ආරක්ෂාව ගොඩනඟයි.</p>
+          </div>`
+      },
+      {
+        archetype: 'සමතුලිතතා ප්‍රතික්‍රියාකාරකය',
+        title: 'ස්නායු-ජීවවිද්‍යාව සහ ඇමිග්ඩලා පාලකය',
+        gateDesc: 'සේවා ස්ථාන ආතතිය හේතුවෙන් ඇතිවන ඇමිග්ඩලා පැහැරගැනීම (Amygdala Hijack) පාලනය කිරීමට පූර්ව-ලලාට බාහික (PFC) පාලක සුසර කරන්න.',
+        instruction: 'පූර්ව-ලලාට පාලනය ≥ 75% සහ ඇමිග්ඩලා පීඩනය ≤ 25% වන තෙක් ස්ලයිඩර සකසා තත්පර 2ක් සමතුලිතව තබා ගන්න!',
+        readyPrompt: 'පූර්ව-ලලාට විධායක පාලනය යළි පිහිටුවීමට ස්නායු මාර්ග සුසර කරන්න.',
+        sliders: {
+          affectLabeling: 'චිත්තවේග නම් කිරීම',
+          reappraisal: 'සංජානන ප්‍රති-තක්සේරුව',
+          suppression: 'යටපත් කිරීම (පීඩනය)',
+          vagalPause: 'S-R විරාමය'
+        },
+        canvasLabels: {
+          amygdala: 'ඇමිග්ඩලාව (LOW ROAD)',
+          pfc: 'පූර්ව-ලලාට (HIGH ROAD)',
+          zone: 'අනුනාද අගුල',
+          holdPrompt: 'ස්ථාවරව තබා ගන්න...'
+        },
+        feedbackStart: 'අධික කෝටිසෝල් අනතුරු ඇඟවීමක්! ප්‍රකාශන යටපත් කිරීම අඩු කර චිත්තවේග නම් කිරීම වැඩි කරන්න.',
+        feedbackAlmost: 'අනුනාද කලාපයට ඇතුළු විය! පූර්ව-ලලාට පාලනය ස්ථාවර වන තෙක් තත්පර 2ක් රඳවා තබා ගන්න...',
+        feedbackWin: 'ස්නායු සමතුලිතතාවය තහවුරු විය! පූර්ව-ලලාට බාහිකය ඇමිග්ඩලා පැහැරගැනීම පාලනය කළේය. +100 XP!',
+        theoryHtml: `
+          <div class="theory-block">
+            <h4>ලෙඩූක්ස්ගේ ද්විත්ව-මාර්ග ස්නායු විද්‍යාව (ILO 1)</h4>
+            <div class="theory-formula">තැලමසය → ඇමිග්ඩලාව ("Low Road") එදිරිව තැලමසය → පූර්ව-ලලාට බාහිකය ("High Road")</div>
+            <p>• <strong>චිත්තවේග නම් කිරීම (Lieberman et al.):</strong> හැඟීමක් නිවැරදිව නම් කිරීමෙන් දකුණු පූර්ව-ලලාට බාහිකය (rvlPFC) සක්‍රීය වී ඇමිග්ඩලා ප්‍රතික්‍රියාශීලීත්වය අඩු කරයි.</p>
+            <p>• <strong>ප්‍රති-තක්සේරුව එදිරිව යටපත් කිරීම:</strong> සංජානන ප්‍රති-තක්සේරුව කායික ආතතිය අඩු කරන අතර ප්‍රකාශන යටපත් කිරීම හෘද වාහිනී පීඩනය වැඩි කරයි.</p>
+          </div>`
+      },
+      {
+        archetype: 'කාලානුක්‍රමික පරිපථ පද්ධතිය',
+        title: 'ගෝල්මන්-බොයැට්සිස් සිව්-ක්ෂේත්‍ර EQ ව්‍යුහය',
+        gateDesc: 'අංක ඉඟි නොමැතිව—අභ්‍යන්තර හඳුනාගැනීමේ සිට අනුනාදී නායකත්ව ප්‍රතිඵල දක්වා EQ නිපුණතා පද්ධතිය නිවැරදි අනුපිළිවෙලට සම්බන්ධ කරන්න.',
+        instruction: 'එක් එක් ක්ෂේත්‍රයේ කේන්ද්‍රය (තමා/සමාජ) සහ යාන්ත්‍රණය (හඳුනාගැනීම/නියාමනය) විශ්ලේෂණය කර පියවර I → IV දක්වා සම්බන්ධ කරන්න.',
+        readyPrompt: 'ධූරාවලිගත ක්ෂේත්‍ර 4 නිවැරදි අනුපිළිවෙලට සකසන්න.',
+        nodes: [
+          { id: 'd1', order: 0, title: 'ස්වයං-දැනුවත්භාවය', sub: 'තමා • හඳුනාගැනීම' },
+          { id: 'd2', order: 1, title: 'ස්වයං-නියාමනය', sub: 'තමා • කළමනාකරණය' },
+          { id: 'd3', order: 2, title: 'සහකම්පනය', sub: 'සමාජ • දැනුවත්භාවය' },
+          { id: 'd4', order: 3, title: 'සමාජ කුසලතා', sub: 'සබඳතා කළමනාකරණය' }
+        ],
+        socketLabels: ['පියවර I', 'පියවර II', 'පියවර III', 'පියවර IV'],
+        outputLabel: 'අනුනාදී පරිසරය සහ ආරක්ෂාව',
+        feedbackStart: 'පළමුව අභ්‍යන්තර චිත්තවේග හඳුනාගැනීමට අදාළ මූලික ක්ෂේත්‍රය සම්බන්ධ කරන්න.',
+        feedbackWrong: 'අනුපිළිවෙල වැරදියි! ස්වයං-පාලනයකින් තොරව සමාජ කුසලතා සාර්ථකව ක්‍රියාත්මක කළ නොහැක.',
+        feedbackGood: 'නිවැරදිව සම්බන්ධ විය! ඊළඟ ධූරාවලිගත පියවර තෝරන්න.',
+        feedbackWin: 'සිව්-ක්ෂේත්‍ර EQ පරිපථය සම්පූර්ණයෙන්ම සක්‍රීය විය! +100 XP හිමිවිය!',
+        theoryHtml: `
+          <div class="theory-block">
+            <h4>ධූරාවලිගත නිපුණතා පරායත්තතාවය (3 වන කොටස)</h4>
+            <div class="theory-formula">[ස්වයං-දැනුවත්භාවය] → [ස්වයං-නියාමනය] → [සහකම්පනය] → [සමාජ කුසලතා] ⇒ මනෝවිද්‍යාත්මක ආරක්ෂාව</div>
+            <p>මෙම ව්‍යුහය <strong>ඉලක්කගත කේන්ද්‍රය</strong> (තමා එදිරිව සමාජය) සහ <strong>චර්යාත්මක යාන්ත්‍රණය</strong> (හඳුනාගැනීම එදිරිව නියාමනය) ඔස්සේ ක්‍රියාත්මක වේ.</p>
+          </div>`
+      },
+      {
+        archetype: 'විධායක අර්බුද සමාකරණය',
+        title: 'Kestrel Logistics ප්‍රතිසංවිධාන අභියෝගය',
+        gateDesc: 'ප්‍රධාන මෙහෙයුම් නිලධාරී (COO) මාකස් වැන්ස් ලෙස ඩොලර් 180,000ක භාණ්ඩ නරක් වීමේ අර්බුදය විසඳන්න. පීඩනකාරී උගුල්වලින් වළකින්න!',
+        instruction: 'මනෝවිද්‍යාත්මක ආරක්ෂාව ≥ 75% සහ නරක් වීමේ අවදානම ≤ 25% කිරීමට 75% නායකත්ව අවධානය නිවැරදිව යොදවන්න.',
+        readyPrompt: 'Kestrel Logistics ස්ථාවර කිරීමට උපායමාර්ගික EQ පියවර තෝරන්න.',
+        actions: [
+          { id: 'ownError', label: 'වැරැද්ද පිළිගැනීම', desc: 'පෙර ප්‍රසිද්ධියේ දොස් පැවරීම පිළිබඳව අවංක වීම' },
+          { id: 'blamelessRCA', label: 'දොස් නොපවරන විශ්ලේෂණය', desc: 'බාහිර වරාය ප්‍රමාදයන් අභ්‍යන්තර KPI වලින් වෙන් කිරීම' },
+          { id: 'earlyWarning', label: 'පූර්ව-අවදානම් ඇගයීම', desc: 'කුඩා දෝෂ කල්තියා වාර්තා කරන කාර්ය මණ්ඩලය අගය කිරීම' },
+          { id: 'midnightAudit', label: 'මධ්‍යම රාත්‍රී KPI පීඩනය', desc: 'දැඩි තර්ජන සහ පීඩනකාරී විගණන' }
+        ],
+        gauges: {
+          safety: 'මනෝවිද්‍යාත්මක ආරක්ෂාව (≥75%)',
+          risk: 'නරක් වීමේ අවදානම (≤25%)',
+          retention: 'කුසලතා රඳවා ගැනීම',
+          budget: 'ඉතිරි අවධානය'
+        },
+        feedbackStart: 'වත්මන් තත්ත්වය: ආරක්ෂාව 31% (බිය මත පදනම් වූ පරිසරය). පහත ඇති නායකත්ව පියවර ක්‍රියාත්මක කරන්න.',
+        feedbackTrap: 'පීඩනකාරී උගුලක්! මධ්‍යම රාත්‍රී KPI තර්ජන නිසා සේවකයින් ශීතකරණ දෝෂ සඟවා භාණ්ඩ නරක් වීමේ අවදානම ඉහළ යයි!',
+        feedbackProgress: 'දර්ශක දියුණු වෙමින් පවතී! විනිවිදභාවය සහ පූර්ව-අවදානම් ඇගයීම ඒකාබද්ධ කරන්න.',
+        feedbackWin: 'Kestrel Logistics සාර්ථකව පරිවර්තනය විය! මනෝවිද්‍යාත්මක ආරක්ෂාව 84% දක්වා ඉහළ ගියේය. +100 XP!',
+        theoryHtml: `
+          <div class="theory-block">
+            <h4>සිද්ධි අධ්‍යයන විශ්ලේෂණය: Kestrel Logistics (5 වන කොටස)</h4>
+            <p>• <strong>අසංගත නායකත්වයේ අවදානම:</strong> මාකස් වැන්ස්ගේ ප්‍රසිද්ධ දොස් පැවරීම් නිසා 4.2%ක තාවකාලික කාර්යක්ෂමතාවක් ලැබුණද, බිය නිසා කළමනාකරුවන් දෝෂ සැඟවීමෙන් <strong>ඩොලර් 180,000ක පාඩුවක්</strong> සිදු විය.</p>
+            <p>• <strong>පුහුණුකාරී නායකත්වය:</strong> ඉහළ මෙහෙයුම් ප්‍රමිතීන් සමඟ දොස් නොපවරන මූල-හේතු විශ්ලේෂණය (Blameless RCA) ඒකාබද්ධ කිරීමෙන් සැබෑ මනෝවිද්‍යාත්මක ආරක්ෂාව ගොඩනැඟේ.</p>
+          </div>`
+      }
+    ]
+  }
+};
+
+// ============================================================================
+// 3. DOM REFERENCES & CANVAS RESIZING
+// ============================================================================
+const canvas = document.getElementById('game-canvas');
+const ctx = canvas.getContext('2d');
+const arenaEl = document.getElementById('canvas-arena');
+const gateEl = document.getElementById('activity-gate');
+const hudControlsEl = document.getElementById('canvas-hud-controls');
+
+function resizeCanvas() {
+  if (!arenaEl || !canvas) return;
+  const rect = arenaEl.getBoundingClientRect();
+  canvasW = Math.max(300, rect.width);
+  canvasH = Math.max(220, rect.height);
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.floor(canvasW * dpr);
+  canvas.height = Math.floor(canvasH * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  layoutStageEntities();
+}
+
+// ============================================================================
+// 4. STAGE DATA INITIALIZERS & RESPONSIVE LAYOUT
+// ============================================================================
+function initStage(idx) {
+  selectedItem = null;
+  isDragging = false;
+  draggedItem = null;
+
+  if (idx === 0) {
+    const itemsData = I18N.en.stages[0].items;
+    // Shuffle initial order on every init so positions aren't predictable
+    const indices = [0, 1, 2, 3, 4, 5].sort(() => Math.random() - 0.5);
+    stage1State.stability = 100;
+    stage1State.combo = 0;
+    stage1State.items = indices.map((origIdx, gridSlot) => ({
+      id: itemsData[origIdx].id,
+      bay: itemsData[origIdx].bay,
+      index: origIdx,
+      gridSlot: gridSlot,
+      x: 0,
+      y: 0,
+      r: 34,
+      placed: false
+    }));
+    stage1State.bays = [
+      { id: 'psychometric', x: 0, y: 0, w: 0, h: 0, color: PALETTE.cyan },
+      { id: 'empathy', x: 0, y: 0, w: 0, h: 0, color: PALETTE.emerald }
+    ];
+    layoutStageEntities();
+  } else if (idx === 1) {
+    stage2State.affectLabeling = 20;
+    stage2State.reappraisal = 25;
+    stage2State.suppression = 85;
+    stage2State.vagalPause = false;
+    stage2State.holdProgress = 0;
+    recalcStage2();
+  } else if (idx === 2) {
+    const orderPerm = [2, 0, 3, 1].sort(() => Math.random() - 0.5);
+    stage3State.nodes = orderPerm.map((origIdx, slotPos) => ({
+      id: 'd' + (origIdx + 1),
+      order: origIdx,
+      slotPos: slotPos,
+      x: 0,
+      y: 0,
+      w: 120,
+      h: 48,
+      dockedSocket: -1
+    }));
+    stage3State.sockets = [0, 1, 2, 3].map(sIdx => ({
+      index: sIdx,
+      x: 0,
+      y: 0,
+      w: 120,
+      h: 52,
+      filledBy: null
+    }));
+    stage3State.pulseProgress = 0;
+    layoutStageEntities();
+  } else if (idx === 3) {
+    stage4State.budget = 75;
+    stage4State.actions.forEach(a => { a.active = false; });
+    recalcStage4();
+  }
+}
+
+function layoutStageEntities() {
+  const minDim = Math.min(canvasW, canvasH);
+
+  // Stage 1: Dual-Core Magnetic Sorter (Strict non-overlapping grid + top HUD margin)
+  if (stage1State.bays && stage1State.bays.length === 2) {
+    const pad = Math.max(10, canvasW * 0.025);
+    const hudTop = 30;
+    const bayH = Math.max(66, Math.min(92, canvasH * 0.25));
+    const bayW = (canvasW - pad * 3) / 2;
+    const bayY = canvasH - bayH - pad;
+
+    stage1State.bays[0].x = pad;
+    stage1State.bays[0].y = bayY;
+    stage1State.bays[0].w = bayW;
+    stage1State.bays[0].h = bayH;
+
+    stage1State.bays[1].x = pad * 2 + bayW;
+    stage1State.bays[1].y = bayY;
+    stage1State.bays[1].w = bayW;
+    stage1State.bays[1].h = bayH;
+
+    const topAreaH = Math.max(110, bayY - hudTop - pad);
+    const cols = 3;
+    const rows = 2;
+    const cellW = (canvasW - pad * 2) / cols;
+    const cellH = topAreaH / rows;
+    const orbR = Math.max(25, Math.min(42, Math.min(cellW * 0.38, cellH * 0.42)));
+
+    stage1State.items.forEach((item) => {
+      item.r = orbR;
+      if (!item.placed) {
+        const c = item.gridSlot % cols;
+        const r = Math.floor(item.gridSlot / cols);
+        item.x = pad + cellW * (c + 0.5);
+        item.y = hudTop + cellH * (r + 0.5);
+      } else {
+        const targetBay = stage1State.bays.find(b => b.id === item.bay);
+        const sameBayItems = stage1State.items.filter(it => it.bay === item.bay && it.placed);
+        const posInBay = sameBayItems.indexOf(item);
+        item.r = Math.max(16, Math.min(24, targetBay.w / 8.5));
+        item.x = targetBay.x + (targetBay.w / 4) * (posInBay + 1);
+        item.y = targetBay.y + targetBay.h * 0.68;
+      }
+    });
+  }
+
+  // Stage 3: Chrono-Lock Pipeline (Strict spacing so top modules & bottom sockets never overlap)
+  if (stage3State.sockets && stage3State.sockets.length === 4) {
+    const pad = Math.max(8, canvasW * 0.02);
+    const gap = Math.max(6, canvasW * 0.015);
+    const sockW = (canvasW - pad * 2 - gap * 3) / 4;
+    const sockH = Math.max(54, Math.min(72, canvasH * 0.21));
+    const topY = Math.max(20, canvasH * 0.11);
+    const botY = Math.max(topY + sockH + 34, canvasH * 0.58);
+
+    stage3State.sockets.forEach((sock, i) => {
+      sock.x = pad + i * (sockW + gap);
+      sock.y = botY;
+      sock.w = sockW;
+      sock.h = sockH;
+    });
+
+    stage3State.nodes.forEach((node) => {
+      node.w = sockW;
+      node.h = sockH;
+      if (node.dockedSocket >= 0) {
+        const s = stage3State.sockets[node.dockedSocket];
+        node.x = s.x;
+        node.y = s.y;
+      } else {
+        node.x = pad + node.slotPos * (sockW + gap);
+        node.y = topY;
+      }
+    });
+  }
+}
+
+// ============================================================================
+// 5. SIMULATION LOGIC & CELEBRATION JUICE
+// ============================================================================
+function spawnCelebration(x, y, color = PALETTE.emerald, xpText = '+100 XP') {
+  shockwaves.push({ x, y, r: 10, maxR: Math.max(canvasW, canvasH) * 0.45, alpha: 0.9, color });
+  for (let i = 0; i < 36; i++) {
+    const angle = (Math.PI * 2 * i) / 36 + Math.random() * 0.2;
+    const speed = 1.5 + Math.random() * 4.5;
+    particles.push({
+      x,
+      y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      size: 3 + Math.random() * 4,
+      color: i % 2 === 0 ? PALETTE.emerald : PALETTE.cyan,
+      alpha: 1
+    });
+  }
+  if (xpText) {
+    floatingPopups.push({ x, y: y - 10, text: xpText, alpha: 1, vy: -0.9 });
+  }
+}
+
+function completeCurrentStage() {
+  if (!stageCompleted[currentStage]) {
+    stageCompleted[currentStage] = true;
+    xp += 100;
+    spawnCelebration(canvasW * 0.5, canvasH * 0.45, PALETTE.emerald, '+100 XP');
+  }
+  updateUI();
+}
+
+function recalcStage2() {
+  const { affectLabeling, reappraisal, suppression, vagalPause } = stage2State;
+  const pauseBonus = vagalPause ? 22 : 0;
+  const rawPfc = affectLabeling * 0.36 + reappraisal * 0.38 + pauseBonus - suppression * 0.22;
+  stage2State.pfcControl = Math.max(5, Math.min(100, Math.round(rawPfc)));
+  stage2State.amygdalaLoad = Math.max(5, Math.min(100, Math.round(105 - stage2State.pfcControl)));
+
+  const t = I18N[currentLang].stages[1];
+  const inZone = stage2State.pfcControl >= 75 && stage2State.amygdalaLoad <= 25;
+  if (!inZone) {
+    stage2State.holdProgress = 0;
+    if (!stageCompleted[1]) {
+      setFeedback(stage2State.pfcControl >= 55 ? t.feedbackAlmost : t.feedbackStart, stage2State.pfcControl >= 55 ? 'neutral' : 'warning');
+    }
+  } else if (!stageCompleted[1]) {
+    setFeedback(t.feedbackAlmost, 'neutral');
+  }
+}
+
+function recalcStage4() {
+  let activeCount = 0;
+  let safety = 31;
+  let risk = 85;
+  let retention = 42;
+  let trapActive = false;
+
+  stage4State.actions.forEach(act => {
+    if (act.active) {
+      activeCount++;
+      if (act.id === 'ownError') { safety += 16; risk -= 18; retention += 18; }
+      if (act.id === 'blamelessRCA') { safety += 16; risk -= 22; retention += 15; }
+      if (act.id === 'earlyWarning') { safety += 17; risk -= 24; retention += 14; }
+      if (act.id === 'midnightAudit') {
+        trapActive = true;
+        safety -= 20;
+        risk += 14;
+        retention -= 18;
+      }
+    }
+  });
+
+  stage4State.budget = Math.max(0, 75 - activeCount * 25);
+  stage4State.psychSafety = Math.max(10, Math.min(96, safety));
+  stage4State.spoilageRisk = Math.max(12, Math.min(98, risk));
+  stage4State.talentRetention = Math.max(15, Math.min(96, retention));
+
+  const t = I18N[currentLang].stages[3];
+  if (stage4State.psychSafety >= 75 && stage4State.spoilageRisk <= 25) {
+    setFeedback(t.feedbackWin, 'success');
+    completeCurrentStage();
+  } else if (trapActive) {
+    setFeedback(t.feedbackTrap, 'warning');
+  } else if (activeCount > 0) {
+    setFeedback(t.feedbackProgress, 'neutral');
+  } else {
+    setFeedback(t.feedbackStart, 'warning');
+  }
+}
+
+// ============================================================================
+// 6. CANVAS RENDERING ENGINE (EXPLICIT PALETTE COLORS + DYNAMIC SCALING)
+// ============================================================================
+function drawWrappedText(text, x, y, maxWidth, lineHeight, maxLines = 2) {
+  const words = text.split(' ');
+  let line = '';
+  let lines = [];
+  for (let n = 0; n < words.length; n++) {
+    const testLine = line + words[n] + ' ';
+    const metrics = ctx.measureText(testLine);
+    if (metrics.width > maxWidth && n > 0) {
+      lines.push(line.trim());
+      line = words[n] + ' ';
+      if (lines.length >= maxLines) break;
+    } else {
+      line = testLine;
+    }
+  }
+  if (lines.length < maxLines && line.trim()) {
+    lines.push(line.trim());
+  }
+  const startY = y - ((lines.length - 1) * lineHeight) / 2;
+  lines.forEach((l, idx) => {
+    ctx.fillText(l, x, startY + idx * lineHeight);
+  });
+}
+
+function drawRoundedRect(x, y, w, h, r) {
+  const radius = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.arcTo(x + w, y, x + w, y + h, radius);
+  ctx.arcTo(x + w, y + h, x, y + h, radius);
+  ctx.arcTo(x, y + h, x, y, radius);
+  ctx.arcTo(x, y, x + w, y, radius);
+  ctx.closePath();
+}
+
+function renderStage1() {
+  const t = I18N[currentLang].stages[0];
+  const minDim = Math.min(canvasW, canvasH);
+  const titleFontSize = Math.max(10, Math.min(13, minDim * 0.034));
+  const subFontSize = Math.max(8, Math.min(10, minDim * 0.024));
+
+  // Top Stability & Streak Telemetry Bar
+  const pad = Math.max(10, canvasW * 0.025);
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.font = '700 11px "Plus Jakarta Sans", "Noto Sans Sinhala", sans-serif';
+  ctx.fillStyle = stage1State.stability > 50 ? PALETTE.emerald : PALETTE.rose;
+  ctx.fillText(`${t.stabilityLabel}: ${stage1State.stability}%`, pad, 15);
+
+  ctx.textAlign = 'right';
+  ctx.fillStyle = PALETTE.amber;
+  ctx.fillText(`${t.comboLabel}: ${stage1State.combo}x`, canvasW - pad, 15);
+
+  // Draw Containment Bays
+  stage1State.bays.forEach((bay, idx) => {
+    const bayText = t.bays[idx];
+    const isTargetHighlight = selectedItem !== null;
+
+    drawRoundedRect(bay.x, bay.y, bay.w, bay.h, 12);
+    ctx.fillStyle = idx === 0 ? 'rgba(56, 189, 248, 0.1)' : 'rgba(16, 185, 129, 0.1)';
+    ctx.fill();
+    ctx.lineWidth = isTargetHighlight ? 2.5 : 1.5;
+    ctx.strokeStyle = isTargetHighlight ? bay.color : 'rgba(148, 163, 184, 0.35)';
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = bay.color;
+    ctx.font = `700 ${titleFontSize}px "Plus Jakarta Sans", "Noto Sans Sinhala", sans-serif`;
+    ctx.fillText(bayText.label, bay.x + bay.w / 2, bay.y + 15);
+
+    ctx.fillStyle = PALETTE.textMuted;
+    ctx.font = `500 ${subFontSize}px "Plus Jakarta Sans", "Noto Sans Sinhala", sans-serif`;
+    ctx.fillText(bayText.sub, bay.x + bay.w / 2, bay.y + 29);
+  });
+
+  // Draw Floating Concept Orbs
+  stage1State.items.forEach((item) => {
+    const itemText = t.items[item.index];
+    const isSel = selectedItem === item || draggedItem === item;
+
+    const bobY = !item.placed && !isSel && stageStarted[0]
+      ? Math.sin(animTime * 0.045 + item.index * 1.3) * 3
+      : 0;
+    const drawY = item.y + bobY;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(item.x, drawY, item.r + (isSel ? 5 : 0), 0, Math.PI * 2);
+    ctx.fillStyle = item.placed
+      ? PALETTE.emeraldGlow
+      : isSel
+      ? PALETTE.amberGlow
+      : PALETTE.cyanGlow;
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(item.x, drawY, item.r, 0, Math.PI * 2);
+    ctx.fillStyle = item.placed ? '#064E3B' : '#1E293B';
+    ctx.fill();
+    ctx.lineWidth = isSel ? 3 : 2;
+    ctx.strokeStyle = item.placed
+      ? PALETTE.emerald
+      : isSel
+      ? PALETTE.amber
+      : PALETTE.cyan;
+    ctx.stroke();
+
+    ctx.fillStyle = PALETTE.textLight;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const orbFont = Math.max(8.5, Math.min(11.5, item.r * 0.31));
+    ctx.font = `700 ${orbFont}px "Plus Jakarta Sans", "Noto Sans Sinhala", sans-serif`;
+    drawWrappedText(itemText.label, item.x, drawY, item.r * 1.75, orbFont + 2.5, 2);
+    ctx.restore();
+  });
+}
+
+function renderStage2() {
+  const t = I18N[currentLang].stages[1].canvasLabels;
+  const minDim = Math.min(canvasW, canvasH);
+  // Reserve bottom space dynamically for 2x2 mobile grid (98px) vs 1x4 desktop row (64px)
+  const hudReserve = canvasW < 900 ? 102 : 68;
+  const topSpace = Math.max(140, canvasH - hudReserve);
+  const centerY = topSpace * 0.5;
+  const leftX = canvasW * 0.21;
+  const rightX = canvasW * 0.79;
+  const nodeR = Math.max(28, Math.min(48, Math.min(canvasW * 0.13, topSpace * 0.34)));
+
+  // Optimal Resonance Zone Band in Center
+  const zoneW = Math.max(92, Math.min(150, canvasW * 0.25));
+  const zoneH = Math.max(88, topSpace * 0.72);
+  const isOptimal = stage2State.pfcControl >= 75 && stage2State.amygdalaLoad <= 25;
+
+  if (isOptimal && stageStarted[1] && !stageCompleted[1]) {
+    stage2State.holdProgress = Math.min(1, stage2State.holdProgress + 0.0085);
+    if (stage2State.holdProgress >= 1) {
+      setFeedback(I18N[currentLang].stages[1].feedbackWin, 'success');
+      completeCurrentStage();
+    }
+  } else if (stageCompleted[1]) {
+    stage2State.holdProgress = 1;
+  }
+
+  drawRoundedRect(canvasW / 2 - zoneW / 2, centerY - zoneH / 2, zoneW, zoneH, 12);
+  ctx.fillStyle = isOptimal ? 'rgba(16, 185, 129, 0.18)' : 'rgba(56, 189, 248, 0.06)';
+  ctx.fill();
+  ctx.lineWidth = isOptimal ? 2.5 : 1.5;
+  ctx.strokeStyle = isOptimal ? PALETTE.emerald : 'rgba(56, 189, 248, 0.35)';
+  ctx.stroke();
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = isOptimal ? PALETTE.emerald : PALETTE.cyan;
+  ctx.font = `800 ${Math.max(8.5, Math.min(11, minDim * 0.026))}px "Plus Jakarta Sans", "Noto Sans Sinhala", sans-serif`;
+  drawWrappedText(t.zone, canvasW / 2, centerY - zoneH / 2 + 16, zoneW - 10, 12, 2);
+
+  // Hold Lock Progress Bar inside Resonance Zone
+  if (stage2State.holdProgress > 0) {
+    const barW = zoneW - 20;
+    const barX = canvasW / 2 - barW / 2;
+    const barY = centerY + zoneH / 2 - 18;
+    drawRoundedRect(barX, barY, barW, 8, 4);
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+    ctx.fill();
+    drawRoundedRect(barX, barY, barW * stage2State.holdProgress, 8, 4);
+    ctx.fillStyle = PALETTE.emerald;
+    ctx.fill();
+  }
+
+  // Neural Pathway Wave connecting Amygdala & PFC
+  ctx.beginPath();
+  const freq = 0.03 + (stage2State.amygdalaLoad / 100) * 0.08;
+  const amp = 3 + (stage2State.amygdalaLoad / 100) * 16;
+  const startWaveX = leftX + nodeR + 4;
+  const endWaveX = rightX - nodeR - 4;
+  for (let x = startWaveX; x <= endWaveX; x += 4) {
+    const waveY = centerY + Math.sin(x * freq + animTime * 0.12) * amp;
+    if (x === startWaveX) ctx.moveTo(x, waveY);
+    else ctx.lineTo(x, waveY);
+  }
+  ctx.strokeStyle = isOptimal ? PALETTE.emerald : PALETTE.amber;
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  // Amygdala Node (Left)
+  ctx.beginPath();
+  ctx.arc(leftX, centerY, nodeR, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(244, 63, 94, 0.22)';
+  ctx.fill();
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = PALETTE.rose;
+  ctx.stroke();
+
+  ctx.fillStyle = PALETTE.textLight;
+  ctx.font = `800 ${Math.max(12, Math.min(16, nodeR * 0.4))}px "Plus Jakarta Sans", sans-serif`;
+  ctx.fillText(`${stage2State.amygdalaLoad}%`, leftX, centerY - 6);
+  ctx.fillStyle = '#FDA4AF';
+  ctx.font = `700 ${Math.max(7.5, Math.min(10, nodeR * 0.22))}px "Plus Jakarta Sans", "Noto Sans Sinhala", sans-serif`;
+  drawWrappedText(t.amygdala, leftX, centerY + 13, nodeR * 1.75, 10, 2);
+
+  // Prefrontal Cortex Node (Right)
+  ctx.beginPath();
+  ctx.arc(rightX, centerY, nodeR, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(16, 185, 129, 0.22)';
+  ctx.fill();
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = PALETTE.emerald;
+  ctx.stroke();
+
+  ctx.fillStyle = PALETTE.textLight;
+  ctx.font = `800 ${Math.max(12, Math.min(16, nodeR * 0.4))}px "Plus Jakarta Sans", sans-serif`;
+  ctx.fillText(`${stage2State.pfcControl}%`, rightX, centerY - 6);
+  ctx.fillStyle = '#6EE7B7';
+  ctx.font = `700 ${Math.max(7.5, Math.min(10, nodeR * 0.22))}px "Plus Jakarta Sans", "Noto Sans Sinhala", sans-serif`;
+  drawWrappedText(t.pfc, rightX, centerY + 13, nodeR * 1.75, 10, 2);
+}
+
+function renderStage3() {
+  const t = I18N[currentLang].stages[2];
+  const minDim = Math.min(canvasW, canvasH);
+  const allSolved = stage3State.sockets.every((s, idx) => s.filledBy === idx);
+
+  // Connecting Conduit Line behind sockets
+  const firstS = stage3State.sockets[0];
+  const lastS = stage3State.sockets[3];
+  const lineY = firstS.y + firstS.h / 2;
+
+  ctx.beginPath();
+  ctx.moveTo(firstS.x + firstS.w / 2, lineY);
+  ctx.lineTo(lastS.x + lastS.w / 2, lineY);
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = allSolved ? PALETTE.emerald : 'rgba(56, 189, 248, 0.25)';
+  ctx.stroke();
+
+  // Directional Arrows between sockets
+  for (let i = 0; i < 3; i++) {
+    const sA = stage3State.sockets[i];
+    const sB = stage3State.sockets[i + 1];
+    const midX = (sA.x + sA.w + sB.x) / 2;
+    ctx.fillStyle = allSolved ? PALETTE.emerald : PALETTE.cyan;
+    ctx.beginPath();
+    ctx.moveTo(midX + 4, lineY);
+    ctx.lineTo(midX - 3, lineY - 5);
+    ctx.lineTo(midX - 3, lineY + 5);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  if (allSolved) {
+    stage3State.pulseProgress = (stage3State.pulseProgress + 0.02) % 1;
+    const pulseX = (firstS.x + firstS.w / 2) + ((lastS.x + lastS.w / 2) - (firstS.x + firstS.w / 2)) * stage3State.pulseProgress;
+    ctx.beginPath();
+    ctx.arc(pulseX, lineY, 7, 0, Math.PI * 2);
+    ctx.fillStyle = '#A7F3D0';
+    ctx.fill();
+  }
+
+  // Draw Causal Sockets
+  stage3State.sockets.forEach((sock, i) => {
+    drawRoundedRect(sock.x, sock.y, sock.w, sock.h, 10);
+    ctx.fillStyle = sock.filledBy !== null ? 'rgba(16, 185, 129, 0.16)' : PALETTE.slotBg;
+    ctx.fill();
+    ctx.lineWidth = selectedItem !== null && sock.filledBy === null ? 2.5 : 1.5;
+    ctx.strokeStyle = sock.filledBy !== null
+      ? PALETTE.emerald
+      : selectedItem !== null
+      ? PALETTE.amber
+      : PALETTE.slotBorder;
+    ctx.stroke();
+
+    if (sock.filledBy === null) {
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = PALETTE.textMuted;
+      ctx.font = `700 ${Math.max(9.5, Math.min(12, minDim * 0.03))}px "Plus Jakarta Sans", "Noto Sans Sinhala", sans-serif`;
+      ctx.fillText(t.socketLabels[i], sock.x + sock.w / 2, sock.y + sock.h / 2);
+    }
+  });
+
+  // Draw Domain Modules (No giveaway numbers!)
+  stage3State.nodes.forEach((node) => {
+    const nodeText = t.nodes[node.order];
+    const isSel = selectedItem === node || draggedItem === node;
+    const isLocked = node.dockedSocket >= 0;
+
+    drawRoundedRect(node.x, node.y, node.w, node.h, 10);
+    ctx.fillStyle = isLocked ? '#064E3B' : '#1E293B';
+    ctx.fill();
+    ctx.lineWidth = isSel ? 2.5 : 2;
+    ctx.strokeStyle = isLocked ? PALETTE.emerald : isSel ? PALETTE.amber : PALETTE.cyan;
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = PALETTE.textLight;
+    const titleSz = Math.max(8.5, Math.min(11.5, node.w * 0.095));
+    ctx.font = `700 ${titleSz}px "Plus Jakarta Sans", "Noto Sans Sinhala", sans-serif`;
+    drawWrappedText(nodeText.title, node.x + node.w / 2, node.y + node.h * 0.36, node.w - 8, titleSz + 2, 2);
+
+    ctx.fillStyle = isLocked ? '#6EE7B7' : PALETTE.cyan;
+    const subSz = Math.max(7.5, Math.min(9.5, node.w * 0.075));
+    ctx.font = `600 ${subSz}px "Plus Jakarta Sans", "Noto Sans Sinhala", sans-serif`;
+    ctx.fillText(nodeText.sub, node.x + node.w / 2, node.y + node.h * 0.78);
+  });
+}
+
+function renderStage4() {
+  const t = I18N[currentLang].stages[3].gauges;
+  const minDim = Math.min(canvasW, canvasH);
+  // Reserve bottom space dynamically for 2x2 action grid (82px) vs 1x4 desktop row (48px)
+  const hudReserve = canvasW < 900 ? 84 : 50;
+  const availH = Math.max(135, canvasH - hudReserve);
+  const pad = Math.max(12, canvasW * 0.03);
+
+  // Header Banner on Canvas
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = PALETTE.amber;
+  ctx.font = `800 ${Math.max(10.5, Math.min(13.5, minDim * 0.033))}px "Plus Jakarta Sans", "Noto Sans Sinhala", sans-serif`;
+  ctx.fillText(`KESTREL LOGISTICS • ${t.budget}: ${stage4State.budget}%`, pad, 18);
+
+  // 3 Live Telemetry Gauges
+  const gauges = [
+    { label: t.safety, val: stage4State.psychSafety, good: stage4State.psychSafety >= 75, color: PALETTE.emerald },
+    { label: t.risk, val: stage4State.spoilageRisk, good: stage4State.spoilageRisk <= 25, color: PALETTE.rose },
+    { label: t.retention, val: stage4State.talentRetention, good: stage4State.talentRetention >= 75, color: PALETTE.cyan }
+  ];
+
+  const barAreaTop = 34;
+  const rowH = (availH - barAreaTop) / 3;
+  const barW = canvasW - pad * 2;
+  const barH = Math.max(11, Math.min(18, rowH * 0.4));
+
+  gauges.forEach((g, idx) => {
+    const y = barAreaTop + idx * rowH;
+    ctx.fillStyle = PALETTE.textLight;
+    ctx.font = `700 ${Math.max(9.5, Math.min(11.5, minDim * 0.028))}px "Plus Jakarta Sans", "Noto Sans Sinhala", sans-serif`;
+    ctx.textAlign = 'left';
+    ctx.fillText(g.label, pad, y + 7);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = g.good ? PALETTE.emerald : g.color;
+    ctx.fillText(`${g.val}%`, pad + barW, y + 7);
+
+    // Track
+    drawRoundedRect(pad, y + 14, barW, barH, 7);
+    ctx.fillStyle = 'rgba(30, 41, 59, 0.9)';
+    ctx.fill();
+
+    // Fill
+    const fillW = Math.max(10, (barW * g.val) / 100);
+    drawRoundedRect(pad, y + 14, fillW, barH, 7);
+    ctx.fillStyle = g.good ? PALETTE.emerald : g.color;
+    ctx.fill();
+  });
+}
+
+function renderParticlesAndFX() {
+  // Shockwaves
+  for (let i = shockwaves.length - 1; i >= 0; i--) {
+    const sw = shockwaves[i];
+    sw.r += 6;
+    sw.alpha -= 0.025;
+    if (sw.alpha <= 0) {
+      shockwaves.splice(i, 1);
+      continue;
+    }
+    ctx.beginPath();
+    ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(16, 185, 129, ${sw.alpha})`;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  }
+
+  // Particles
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += 0.06;
+    p.alpha -= 0.018;
+    if (p.alpha <= 0) {
+      particles.splice(i, 1);
+      continue;
+    }
+    ctx.globalAlpha = p.alpha;
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  // Floating Popups
+  for (let i = floatingPopups.length - 1; i >= 0; i--) {
+    const fp = floatingPopups[i];
+    fp.y += fp.vy;
+    fp.alpha -= 0.015;
+    if (fp.alpha <= 0) {
+      floatingPopups.splice(i, 1);
+      continue;
+    }
+    ctx.save();
+    ctx.globalAlpha = fp.alpha;
+    ctx.font = '800 18px "Plus Jakarta Sans", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = PALETTE.emerald;
+    ctx.fillText(fp.text, fp.x, fp.y);
+    ctx.restore();
+  }
+}
+
+function animationLoop() {
+  animTime++;
+  ctx.clearRect(0, 0, canvasW, canvasH);
+
+  // Subtle background grid
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.05)';
+  ctx.lineWidth = 1;
+  const gridStep = 36;
+  for (let x = 0; x < canvasW; x += gridStep) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, canvasH);
+    ctx.stroke();
+  }
+  for (let y = 0; y < canvasH; y += gridStep) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(canvasW, y);
+    ctx.stroke();
+  }
+
+  if (currentStage === 0) renderStage1();
+  else if (currentStage === 1) renderStage2();
+  else if (currentStage === 2) renderStage3();
+  else if (currentStage === 3) renderStage4();
+
+  renderParticlesAndFX();
+  requestAnimationFrame(animationLoop);
+}
+
+// ============================================================================
+// 7. DUAL INPUT INTERACTION (DRAG + TWO-TAP PLACEMENT) ON CANVAS ONLY
+// ============================================================================
+function getCanvasCoords(e) {
+  const rect = canvas.getBoundingClientRect();
+  const clientX = e.touches && e.touches.length ? e.touches[0].clientX : e.clientX;
+  const clientY = e.touches && e.touches.length ? e.touches[0].clientY : e.clientY;
+  return {
+    x: clientX - rect.left,
+    y: clientY - rect.top
+  };
+}
+
+function handleStage1Drop(item, targetBay) {
+  const t = I18N[currentLang].stages[0];
+  if (item.bay === targetBay.id) {
+    item.placed = true;
+    stage1State.combo++;
+    selectedItem = null;
+    layoutStageEntities();
+    spawnCelebration(item.x, item.y, PALETTE.emerald, '');
+    const allPlaced = stage1State.items.every(it => it.placed);
+    if (allPlaced) {
+      setFeedback(t.feedbackWin, 'success');
+      completeCurrentStage();
+    } else {
+      setFeedback(t.feedbackGood, 'neutral');
+    }
+  } else {
+    stage1State.combo = 0;
+    stage1State.stability = Math.max(0, stage1State.stability - 25);
+    selectedItem = null;
+    if (stage1State.stability <= 0) {
+      initStage(0);
+      setFeedback(t.feedbackResetStability, 'warning');
+    } else {
+      layoutStageEntities();
+      setFeedback(t.feedbackWrong, 'warning');
+    }
+  }
+}
+
+function handleStage3Drop(node, targetSock) {
+  const t = I18N[currentLang].stages[2];
+  if (targetSock.filledBy !== null) {
+    selectedItem = null;
+    layoutStageEntities();
+    return;
+  }
+  if (node.order === targetSock.index) {
+    node.dockedSocket = targetSock.index;
+    targetSock.filledBy = node.order;
+    selectedItem = null;
+    layoutStageEntities();
+    spawnCelebration(targetSock.x + targetSock.w / 2, targetSock.y + targetSock.h / 2, PALETTE.emerald, '');
+    const allSolved = stage3State.sockets.every((s, idx) => s.filledBy === idx);
+    if (allSolved) {
+      setFeedback(t.feedbackWin, 'success');
+      completeCurrentStage();
+    } else {
+      setFeedback(t.feedbackGood, 'neutral');
+    }
+  } else {
+    selectedItem = null;
+    layoutStageEntities();
+    setFeedback(t.feedbackWrong, 'warning');
+  }
+}
+
+function onCanvasPointerDown(e) {
+  if (!stageStarted[currentStage]) return;
+  const pos = getCanvasCoords(e);
+  mouseX = pos.x;
+  mouseY = pos.y;
+
+  if (currentStage === 0) {
+    // Check if tapping a floating unplaced orb
+    for (let i = stage1State.items.length - 1; i >= 0; i--) {
+      const item = stage1State.items[i];
+      if (!item.placed) {
+        const dist = Math.hypot(pos.x - item.x, pos.y - item.y);
+        if (dist <= item.r + 10) {
+          selectedItem = item;
+          isDragging = true;
+          draggedItem = item;
+          dragOffsetX = pos.x - item.x;
+          dragOffsetY = pos.y - item.y;
+          return;
+        }
+      }
+    }
+    // Check two-tap placement into target bay
+    if (selectedItem) {
+      const hitBay = stage1State.bays.find(
+        b => pos.x >= b.x && pos.x <= b.x + b.w && pos.y >= b.y && pos.y <= b.y + b.h
+      );
+      if (hitBay) {
+        handleStage1Drop(selectedItem, hitBay);
+      } else {
+        selectedItem = null;
+      }
+    }
+  } else if (currentStage === 2) {
+    // Check if tapping an undocked module
+    for (let i = stage3State.nodes.length - 1; i >= 0; i--) {
+      const node = stage3State.nodes[i];
+      if (node.dockedSocket < 0) {
+        if (pos.x >= node.x && pos.x <= node.x + node.w && pos.y >= node.y && pos.y <= node.y + node.h) {
+          selectedItem = node;
+          isDragging = true;
+          draggedItem = node;
+          dragOffsetX = pos.x - node.x;
+          dragOffsetY = pos.y - node.y;
+          return;
+        }
+      }
+    }
+    // Check two-tap placement into target socket
+    if (selectedItem) {
+      const hitSock = stage3State.sockets.find(
+        s => pos.x >= s.x && pos.x <= s.x + s.w && pos.y >= s.y && pos.y <= s.y + s.h
+      );
+      if (hitSock) {
+        handleStage3Drop(selectedItem, hitSock);
+      } else {
+        selectedItem = null;
+      }
+    }
+  }
+}
+
+function onCanvasPointerMove(e) {
+  if (!isDragging || !draggedItem) return;
+  const pos = getCanvasCoords(e);
+  draggedItem.x = pos.x - dragOffsetX;
+  draggedItem.y = pos.y - dragOffsetY;
+}
+
+function onCanvasPointerUp() {
+  if (!isDragging || !draggedItem) return;
+
+  if (currentStage === 0) {
+    const hitBay = stage1State.bays.find(
+      b => draggedItem.x >= b.x && draggedItem.x <= b.x + b.w && draggedItem.y >= b.y && draggedItem.y <= b.y + b.h
+    );
+    if (hitBay) {
+      handleStage1Drop(draggedItem, hitBay);
+    } else {
+      layoutStageEntities();
+    }
+  } else if (currentStage === 2) {
+    const cx = draggedItem.x + draggedItem.w / 2;
+    const cy = draggedItem.y + draggedItem.h / 2;
+    const hitSock = stage3State.sockets.find(
+      s => cx >= s.x && cx <= s.x + s.w && cy >= s.y && cy <= s.y + s.h
+    );
+    if (hitSock) {
+      handleStage3Drop(draggedItem, hitSock);
+    } else {
+      layoutStageEntities();
+    }
+  }
+
+  isDragging = false;
+  draggedItem = null;
+}
+
+canvas.addEventListener('pointerdown', onCanvasPointerDown);
+canvas.addEventListener('pointermove', onCanvasPointerMove);
+canvas.addEventListener('pointerup', onCanvasPointerUp);
+canvas.addEventListener('pointercancel', onCanvasPointerUp);
+canvas.addEventListener('touchstart', (e) => { e.preventDefault(); }, { passive: false });
+canvas.addEventListener('touchmove', (e) => { e.preventDefault(); }, { passive: false });
+
+// ============================================================================
+// 8. HTML HUD CONTROLS & BILINGUAL UI SYNCHRONIZATION
+// ============================================================================
+function setFeedback(text, type = 'neutral') {
+  const banner = document.getElementById('ui-feedback');
+  const span = document.getElementById('ui-feedback-text');
+  banner.className = 'feedback-banner';
+  if (type === 'success') banner.classList.add('success');
+  if (type === 'warning') banner.classList.add('warning');
+  span.textContent = text;
+}
+
+function renderCanvasHudControls() {
+  hudControlsEl.innerHTML = '';
+  if (!stageStarted[currentStage]) {
+    hudControlsEl.classList.add('hidden');
+    return;
+  }
+
+  if (currentStage === 1) {
+    hudControlsEl.classList.remove('hidden');
+    const lbls = I18N[currentLang].stages[1].sliders;
+
+    const sliders = [
+      { key: 'affectLabeling', label: lbls.affectLabeling, val: stage2State.affectLabeling },
+      { key: 'reappraisal', label: lbls.reappraisal, val: stage2State.reappraisal },
+      { key: 'suppression', label: lbls.suppression, val: stage2State.suppression }
+    ];
+
+    sliders.forEach(s => {
+      const card = document.createElement('div');
+      card.className = 'hud-control-card';
+      card.innerHTML = `
+        <div class="hud-control-header">
+          <span>${s.label}</span>
+          <span id="val-${s.key}">${s.val}%</span>
+        </div>
+        <input type="range" min="0" max="100" value="${s.val}" class="hud-slider" data-key="${s.key}" />
+      `;
+      const input = card.querySelector('input');
+      input.addEventListener('input', (ev) => {
+        const v = Number(ev.target.value);
+        stage2State[s.key] = v;
+        card.querySelector(`#val-${s.key}`).textContent = `${v}%`;
+        recalcStage2();
+      });
+      hudControlsEl.appendChild(card);
+    });
+
+    const pauseBtn = document.createElement('button');
+    pauseBtn.type = 'button';
+    pauseBtn.className = `hud-action-btn ${stage2State.vagalPause ? 'active' : ''}`;
+    pauseBtn.textContent = `${stage2State.vagalPause ? '✓' : '○'} ${lbls.vagalPause}`;
+    pauseBtn.addEventListener('click', () => {
+      stage2State.vagalPause = !stage2State.vagalPause;
+      renderCanvasHudControls();
+      recalcStage2();
+    });
+    hudControlsEl.appendChild(pauseBtn);
+  } else if (currentStage === 3) {
+    hudControlsEl.classList.remove('hidden');
+    const actTexts = I18N[currentLang].stages[3].actions;
+
+    stage4State.actions.forEach((act, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `hud-action-btn ${act.trap ? 'risk-btn' : ''} ${act.active ? 'active' : ''}`;
+      btn.disabled = !act.active && stage4State.budget < act.cost;
+      btn.innerHTML = `<span>${act.active ? '✓' : '+'}</span> <span>${actTexts[i].label}</span>`;
+      btn.addEventListener('click', () => {
+        act.active = !act.active;
+        renderCanvasHudControls();
+        recalcStage4();
+      });
+      hudControlsEl.appendChild(btn);
+    });
+  } else {
+    hudControlsEl.classList.add('hidden');
+  }
+}
+
+function updateUI() {
+  const dict = I18N[currentLang];
+  const stg = dict.stages[currentStage];
+  const completedCount = stageCompleted.filter(Boolean).length;
+  const allUnlocked = completedCount === 4;
+
+  document.body.classList.toggle('lang-si', currentLang === 'si');
+  document.getElementById('ui-brand').textContent = dict.brand;
+  document.getElementById('ui-module-code').textContent = dict.moduleCode;
+  document.getElementById('ui-xp-display').textContent = `⚡ ${xp} ${dict.xpLabel}`;
+  document.getElementById('ui-badge-label').textContent = `${completedCount}/4`;
+  document.getElementById('ui-badge-tooltip').textContent = allUnlocked
+    ? dict.badgeTooltipUnlocked
+    : dict.badgeTooltipLocked;
+
+  const badgeBtn = document.getElementById('btn-mastery');
+  badgeBtn.classList.toggle('unlocked', allUnlocked);
+
+  // Stage Pills (Mobile & Desktop)
+  document.querySelectorAll('.stage-pill').forEach((btn) => {
+    const idx = Number(btn.dataset.stage);
+    btn.classList.toggle('active', idx === currentStage);
+    btn.classList.toggle('completed', stageCompleted[idx]);
+    const isDesktop = btn.parentElement.id === 'desktop-stage-nav';
+    const check = stageCompleted[idx] ? ' ✓' : '';
+    btn.textContent = isDesktop ? `${dict.stageNavPrefix} ${idx + 1}${check}` : `${idx + 1}${check}`;
+  });
+
+  // Activity Gate
+  document.getElementById('gate-stage-tag').textContent = `${dict.gatePrefix} ${currentStage + 1} ${dict.gateOf}`;
+  document.getElementById('gate-title').textContent = stg.title;
+  document.getElementById('gate-desc').textContent = stg.gateDesc;
+  document.getElementById('btn-start-activity').textContent = dict.startBtn;
+  gateEl.classList.toggle('hidden', stageStarted[currentStage]);
+
+  // Mission Card
+  document.getElementById('ui-archetype').textContent = stg.archetype;
+  const statusEl = document.getElementById('ui-stage-status');
+  statusEl.textContent = `${dict.stageNavPrefix} ${currentStage + 1}/4 • ${
+    stageCompleted[currentStage] ? dict.statusCompleted : dict.statusInProgress
+  }`;
+  statusEl.classList.toggle('solved', stageCompleted[currentStage]);
+
+  document.getElementById('ui-mission-title').textContent = stg.title;
+  document.getElementById('ui-mission-instruction').textContent = stg.instruction;
+
+  // Buttons & Theory
+  document.getElementById('btn-reset-stage').textContent = dict.resetBtn;
+  const nextBtn = document.getElementById('btn-next-stage');
+  nextBtn.classList.toggle('visible', stageCompleted[currentStage]);
+  nextBtn.textContent = currentStage < 3 ? dict.nextBtn : dict.claimBtn;
+
+  document.getElementById('ui-theory-header').textContent = dict.theoryHeader;
+  document.getElementById('ui-theory-body').innerHTML = stg.theoryHtml;
+  document.getElementById('ui-footer-text').textContent = dict.footerText;
+
+  // Certificate Modal I18N
+  document.getElementById('modal-header-title').textContent = dict.modalHeader;
+  document.getElementById('cert-org').textContent = dict.certOrg;
+  document.getElementById('cert-title').textContent = dict.certTitle;
+  document.getElementById('cert-sub').textContent = dict.certSub;
+  document.getElementById('cert-body').textContent = dict.certBody;
+  document.getElementById('cert-xp').textContent = `${dict.certScorePrefix} ${xp} XP`;
+  document.getElementById('cert-date').textContent = `${dict.certDatePrefix} ${new Date().toISOString().slice(0, 10)}`;
+  document.getElementById('cert-quote').textContent = dict.certQuote;
+  document.getElementById('cert-sign').textContent = dict.certSign;
+  document.getElementById('input-student-name').placeholder = dict.inputPlaceholder;
+  document.getElementById('btn-print-cert').textContent = dict.printBtn;
+
+  renderCanvasHudControls();
+}
+
+function selectStage(idx) {
+  currentStage = idx;
+  if (!stageStarted[idx]) {
+    initStage(idx);
+    setFeedback(I18N[currentLang].stages[idx].readyPrompt, 'neutral');
+  } else if (stageCompleted[idx]) {
+    setFeedback(I18N[currentLang].stages[idx].feedbackWin, 'success');
+  } else {
+    setFeedback(I18N[currentLang].stages[idx].feedbackStart, 'neutral');
+  }
+  updateUI();
+  resizeCanvas();
+}
+
+// ============================================================================
+// 9. EVENT LISTENERS & BOOTSTRAP
+// ============================================================================
+document.getElementById('btn-start-activity').addEventListener('click', () => {
+  stageStarted[currentStage] = true;
+  initStage(currentStage);
+  setFeedback(I18N[currentLang].stages[currentStage].feedbackStart, 'neutral');
+  updateUI();
+  resizeCanvas();
+});
+
+document.getElementById('btn-reset-stage').addEventListener('click', () => {
+  stageStarted[currentStage] = true;
+  initStage(currentStage);
+  setFeedback(I18N[currentLang].stages[currentStage].feedbackStart, 'neutral');
+  updateUI();
+  resizeCanvas();
+});
+
+document.getElementById('btn-next-stage').addEventListener('click', () => {
+  if (currentStage < 3) {
+    selectStage(currentStage + 1);
+  } else {
+    document.getElementById('mastery-modal').classList.add('open');
+  }
+});
+
+document.querySelectorAll('.stage-pill').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    selectStage(Number(btn.dataset.stage));
+  });
+});
+
+document.getElementById('btn-lang').addEventListener('click', () => {
+  currentLang = currentLang === 'en' ? 'si' : 'en';
+  if (!stageStarted[currentStage]) {
+    setFeedback(I18N[currentLang].stages[currentStage].readyPrompt, 'neutral');
+  } else if (stageCompleted[currentStage]) {
+    setFeedback(I18N[currentLang].stages[currentStage].feedbackWin, 'success');
+  } else {
+    setFeedback(I18N[currentLang].stages[currentStage].feedbackStart, 'neutral');
+  }
+  updateUI();
+});
+
+document.getElementById('btn-theory-toggle').addEventListener('click', () => {
+  document.getElementById('theory-accordion').classList.toggle('open');
+});
+
+document.getElementById('btn-mastery').addEventListener('click', () => {
+  const completedCount = stageCompleted.filter(Boolean).length;
+  if (completedCount === 4) {
+    document.getElementById('mastery-modal').classList.add('open');
+  } else {
+    const btn = document.getElementById('btn-mastery');
+    btn.classList.add('show-tip');
+    setTimeout(() => btn.classList.remove('show-tip'), 2800);
+  }
+});
+
+document.getElementById('btn-close-modal').addEventListener('click', () => {
+  document.getElementById('mastery-modal').classList.remove('open');
+});
+
+document.getElementById('input-student-name').addEventListener('input', (e) => {
+  const val = e.target.value.trim();
+  document.getElementById('cert-name-display').textContent = val || 'OBISL Scholar';
+});
+
+document.getElementById('btn-print-cert').addEventListener('click', () => {
+  window.print();
+});
+
+window.addEventListener('resize', resizeCanvas);
+
+// Initialize Stage 0 and Start Loop
+initStage(0);
+setFeedback(I18N.en.stages[0].readyPrompt, 'neutral');
+updateUI();
+resizeCanvas();
+requestAnimationFrame(animationLoop);
+</script>
+</body>
+</html>
